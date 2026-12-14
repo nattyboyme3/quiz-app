@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { QuestionType } from '../types/quiz';
 
 export const QUESTION_POINTS: Record<QuestionType, number> = {
@@ -15,8 +15,8 @@ export const QUESTION_POINTS: Record<QuestionType, number> = {
 interface GuidanceEntry {
   title: string;
   category: string;
-  practical: React.ReactNode;
-  math?: React.ReactNode;
+  practical: ReactNode;
+  math?: ReactNode;
 }
 
 // Shared between ipContainment and ipContainmentTF — same concept, different question format
@@ -122,11 +122,11 @@ const GUIDANCE: Partial<Record<QuestionType, GuidanceEntry>> = {
         </ul>
         <p className="text-sm">
           <strong>Remainder → partial group:</strong>{' '}
-          <span className="font-mono">1→128&nbsp; 2→192&nbsp; 3→224&nbsp; 4→240&nbsp; 5→248&nbsp; 6→252&nbsp; 7→254</span>
+          <span className="font-mono">1→128, 2→192, 3→224, 4→240, 5→248, 6→252, 7→254</span>
         </p>
         <p>
           <strong>Example:</strong> /26 → 26 ÷ 8 = <em>3 remainder 2</em> → three 255s,
-          then 192, then 0 →{' '}
+          followed by 192. The mask is{' '}
           <span className="font-mono font-semibold">255.255.255.192</span>
         </p>
         <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -266,8 +266,8 @@ const GUIDANCE: Partial<Record<QuestionType, GuidanceEntry>> = {
           </table>
         </div>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Pattern: each +1 step in CIDR roughly halves the count. Memorize /24 = 254,
-          then halve it for each step up.
+          Each additional network bit halves the total address count. To find usable hosts,
+          halve the total first, then subtract 2. For example, /25 has 128 total and 126 usable.
         </p>
       </div>
     ),
@@ -341,34 +341,27 @@ const GUIDANCE: Partial<Record<QuestionType, GuidanceEntry>> = {
 
 interface QuestionExplanationProps {
   questionType: QuestionType;
-  questionText?: string;
 }
 
-export function QuestionExplanation({ questionType, questionText }: QuestionExplanationProps): JSX.Element {
-  const [mathOpen, setMathOpen] = useState(false);
+export function QuestionExplanation({ questionType }: QuestionExplanationProps): JSX.Element {
   const entry = GUIDANCE[questionType];
   if (!entry) return <></>;
 
   return (
-    <div className="mb-6 rounded-xl border border-amber-200 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-950/30 overflow-hidden text-left shadow-sm">
+    <div className="rounded-xl border border-amber-200 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-950/30 text-left [overflow-wrap:anywhere]">
 
       {/* Card header */}
       <div className="px-5 pt-5 pb-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-1">
+        <p className="text-xs font-bold uppercase tracking-widest text-amber-800 dark:text-amber-300 mb-1">
           {entry.category}
         </p>
         <h3 className="text-xl font-bold tracking-tight text-gray-900 dark:text-gray-50 leading-tight">
           {entry.title}
         </h3>
-        {questionText && (
-          <p className="mt-2 text-xs text-gray-600 dark:text-gray-400 italic leading-relaxed line-clamp-2">
-            {questionText}
-          </p>
-        )}
       </div>
 
       {/* Practical zone — dominant */}
-      <div className="mx-4 mb-4 rounded-lg bg-white/80 dark:bg-gray-900/60 border border-amber-100 dark:border-amber-900/40 px-4 py-3">
+      <div className="px-5 pb-4">
         <p className="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-2.5">
           How to solve it
         </p>
@@ -377,55 +370,43 @@ export function QuestionExplanation({ questionType, questionText }: QuestionExpl
         </div>
       </div>
 
-      {/* Math disclosure — secondary, collapsed by default */}
       {entry.math && (
-        <div className="border-t border-amber-100 dark:border-amber-900/40">
-          <button
-            onClick={() => setMathOpen(o => !o)}
-            aria-expanded={mathOpen}
-            className="w-full px-5 py-3 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-400 hover:bg-amber-100/60 dark:hover:bg-amber-900/20 transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-inset"
-          >
-            <span
-              aria-hidden="true"
-              className="text-[10px] select-none transition-transform duration-200"
-              style={{ display: 'inline-block', transform: mathOpen ? 'rotate(90deg)' : 'rotate(0deg)' }}
-            >
-              ▶
-            </span>
-            {mathOpen ? 'Hide the math' : 'Show me the math'}
-          </button>
-          <div
-            className="grid"
-            style={{
-              gridTemplateRows: mathOpen ? '1fr' : '0fr',
-              transition: 'grid-template-rows 200ms ease-out',
-            }}
-          >
-            <div className="overflow-hidden">
-              <div className="px-5 pb-4 pt-1 text-sm text-gray-600 dark:text-gray-400 leading-relaxed space-y-2">
-                {entry.math}
-              </div>
-            </div>
+        <details className="border-t border-amber-200 dark:border-amber-700/50">
+          <summary className="quiz-focus min-h-11 cursor-pointer rounded-b-xl px-5 py-3 text-sm font-medium text-amber-800 dark:text-amber-300">
+            Show the math
+          </summary>
+          <div className="space-y-2 px-5 pb-4 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+            {entry.math}
           </div>
-        </div>
+        </details>
       )}
     </div>
   );
 }
 
 interface AnswerFeedbackProps {
+  headingRef: RefObject<HTMLHeadingElement>;
   isCorrect: boolean;
   correctAnswer: string;
 }
 
-export function AnswerFeedback({ isCorrect, correctAnswer }: AnswerFeedbackProps): JSX.Element {
+export function AnswerFeedback({ headingRef, isCorrect, correctAnswer }: AnswerFeedbackProps): JSX.Element {
   return (
-    <div className={`text-lg font-medium mb-4 ${
-      isCorrect ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
-    }`}>
-      {isCorrect
-        ? 'Correct! Well done!'
-        : `Incorrect. The correct answer was: ${correctAnswer}`}
+    <div>
+      <h3
+        id="answer-feedback"
+        aria-describedby={isCorrect ? undefined : 'correct-answer'}
+        ref={headingRef}
+        tabIndex={-1}
+        className={`text-lg font-semibold ${isCorrect ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-800 dark:text-red-300'}`}
+      >
+        {isCorrect ? 'Correct' : 'Incorrect'}
+      </h3>
+      {!isCorrect && (
+        <p id="correct-answer" className="mt-1 text-sm text-gray-700 [overflow-wrap:anywhere] dark:text-gray-300">
+          The correct answer is <strong>{correctAnswer}</strong>.
+        </p>
+      )}
     </div>
   );
 }

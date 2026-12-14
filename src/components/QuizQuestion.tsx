@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Question } from '../types/quiz';
 import { AnswerOptions } from './AnswerOptions';
 import { AnswerFeedback, QuestionExplanation } from '../utils/questionExplanations';
@@ -6,65 +6,65 @@ import { AnswerFeedback, QuestionExplanation } from '../utils/questionExplanatio
 interface QuizQuestionProps {
   question: Question;
   onAnswer: (answer: number) => void;
+  focusQuestion: boolean;
+  finishesOnCorrect: boolean;
+  finishesOnIncorrect: boolean;
 }
 
-export function QuizQuestion({ question, onAnswer }: QuizQuestionProps) {
+export function QuizQuestion({
+  question,
+  onAnswer,
+  focusQuestion,
+  finishesOnCorrect,
+  finishesOnIncorrect,
+}: QuizQuestionProps) {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
-  const [showFeedback, setShowFeedback] = useState(false);
-  const timeoutRef = useRef<number>();
+  const questionHeading = useRef<HTMLHeadingElement>(null);
+  const feedbackHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    return () => { if (timeoutRef.current) window.clearTimeout(timeoutRef.current); };
-  }, []);
-
-  const handleAnswerClick = (index: number) => {
-    setSelectedAnswer(index);
-    setShowFeedback(true);
-
-    if (index === question.correctAnswer) {
-      timeoutRef.current = window.setTimeout(() => {
-        moveToNextQuestion(index);
-      }, 1500);
+    if (selectedAnswer !== null) {
+      feedbackHeading.current?.focus();
+    } else if (focusQuestion) {
+      questionHeading.current?.focus();
     }
-  };
+  }, [focusQuestion, selectedAnswer]);
 
-  const moveToNextQuestion = (index: number) => {
-    if (timeoutRef.current) {
-      window.clearTimeout(timeoutRef.current);
-    }
-    setShowFeedback(false);
-    setSelectedAnswer(null);
-    onAnswer(index);
-  };
+  const isCorrect = selectedAnswer === question.correctAnswer;
+  const showResults = isCorrect ? finishesOnCorrect : finishesOnIncorrect;
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <h2 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-white mb-8 text-center">
+    <div>
+      <h2
+        id="question-heading"
+        ref={questionHeading}
+        tabIndex={-1}
+        className="mb-5 text-xl font-semibold leading-snug tracking-tight text-gray-900 dark:text-white sm:mb-7 sm:text-2xl"
+      >
         {question.text}
       </h2>
       <AnswerOptions
         options={question.options}
         selectedAnswer={selectedAnswer}
         correctAnswer={question.correctAnswer}
-        showFeedback={showFeedback}
-        onAnswerClick={handleAnswerClick}
+        onAnswerClick={setSelectedAnswer}
       />
-      {showFeedback && (
-        <div className="mt-8 text-center">
+      {selectedAnswer !== null && (
+        <section aria-labelledby="answer-feedback" className="mt-5 space-y-4 sm:mt-7">
           <AnswerFeedback
-            isCorrect={selectedAnswer === question.correctAnswer}
+            headingRef={feedbackHeading}
+            isCorrect={isCorrect}
             correctAnswer={question.options[question.correctAnswer]}
           />
-          {selectedAnswer !== question.correctAnswer && (
-            <QuestionExplanation questionType={question.questionType} questionText={question.text} />
-          )}
           <button
-            onClick={() => selectedAnswer !== null && moveToNextQuestion(selectedAnswer)}
-            className="px-6 py-3 min-h-[44px] bg-blue-500 dark:bg-blue-600 text-white rounded-lg hover:bg-blue-600 dark:hover:bg-blue-700 transition-colors text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800"
+            type="button"
+            onClick={() => onAnswer(selectedAnswer)}
+            className="quiz-action w-full sm:w-auto"
           >
-            Next Question →
+            {showResults ? 'View results' : 'Next question'}
           </button>
-        </div>
+          {!isCorrect && <QuestionExplanation questionType={question.questionType} />}
+        </section>
       )}
     </div>
   );

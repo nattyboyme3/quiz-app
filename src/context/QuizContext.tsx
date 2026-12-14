@@ -3,7 +3,7 @@ import { QuizState, QuizContextType, Question } from '../types/quiz';
 import { generateSubnettingQuestions } from '../utils/subnettingQuestions';
 import { QUESTION_POINTS } from '../utils/questionExplanations';
 
-const MAX_STRIKES = 3;
+export const MAX_STRIKES = 3;
 
 const initialState: QuizState = {
   currentQuestionIndex: 0,
@@ -24,6 +24,7 @@ type QuizAction =
 function quizReducer(state: QuizState, action: QuizAction): QuizState {
   switch (action.type) {
     case 'SUBMIT_ANSWER': {
+      if (state.isGameOver) return state;
       const currentQuestion = state.questions[state.currentQuestionIndex];
       const isCorrect = currentQuestion.correctAnswer === action.payload;
       const newStrikes = isCorrect ? state.strikes : state.strikes + 1;

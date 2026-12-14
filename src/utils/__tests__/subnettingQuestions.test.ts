@@ -1,3 +1,5 @@
+import { describe, expect, it, test } from 'vitest';
+
 import { generateSubnettingQuestions } from '../subnettingQuestions';
 import { Address4 } from 'ip-address';
 import { 
@@ -206,6 +208,7 @@ describe('Subnetting Questions', () => {
           option === correctRange
         ).length;
 
+        expect(new Set(question.options).size).toBe(4);
         expect(correctCount).toBe(1);
         expect(question.options[question.correctAnswer]).toBe(correctRange);
       }

@@ -188,27 +188,15 @@ function generateHostRangeQuestion(): Question {
   const networkAddress = calculateNetworkAddress(ip, cidr);
   const broadcastAddress = calculateBroadcastAddress(ip, cidr);
   
-  const subnetSize = 1 << (32 - cidr);
-  const halfSubnetSize = Math.ceil(subnetSize / 2);
-  
   const firstUsable = numberToIP(ipToNumber(networkAddress) + 1);
   const lastUsable = numberToIP(ipToNumber(broadcastAddress) - 1);
   
   const wrongOptions = [
     `${ipToString(networkAddress)} - ${ipToString(broadcastAddress)}`,
     `${ipToString(firstUsable)} - ${ipToString(broadcastAddress)}`,
-    `${ipToString(networkAddress)} - ${ipToString(lastUsable)}`,
-    `${ipToString(numberToIP(ipToNumber(networkAddress) + Math.floor(Math.random() * halfSubnetSize)))} - ${ipToString(numberToIP(ipToNumber(broadcastAddress) - Math.floor(Math.random() * halfSubnetSize)))}`,
-    `${ipToString(firstUsable)} - ${ipToString(numberToIP(ipToNumber(broadcastAddress) + Math.floor(Math.random() * halfSubnetSize)))}`,
-    `${ipToString(numberToIP(ipToNumber(networkAddress) - Math.floor(Math.random() * halfSubnetSize)))} - ${ipToString(lastUsable)}`
+    `${ipToString(networkAddress)} - ${ipToString(lastUsable)}`
   ];
-  
-  for (let i = wrongOptions.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [wrongOptions[i], wrongOptions[j]] = [wrongOptions[j], wrongOptions[i]];
-  }
-  wrongOptions.length = 3;
-  
+
   const correctAnswer = `${ipToString(firstUsable)} - ${ipToString(lastUsable)}`;
   const options = [correctAnswer, ...wrongOptions];
   

@@ -2,30 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Design tokens — semantic intent for the quiz app color palette */
-:root {
-  --color-bg-base:       theme('colors.gray.50');
-  --color-bg-surface:    theme('colors.white');
-  --color-text-primary:  theme('colors.gray.900');
-  --color-text-secondary: theme('colors.gray.600');
-  --color-border:        theme('colors.gray.200');
-  --color-brand:         theme('colors.blue.500');
-  --color-brand-hover:   theme('colors.blue.600');
+@layer base {
+  html {
+    @apply bg-stone-50 dark:bg-gray-900;
+  }
 }
 
-.dark {
-  --color-bg-base:       theme('colors.gray.900');
-  --color-bg-surface:    theme('colors.gray.800');
-  --color-text-primary:  theme('colors.white');
-  --color-text-secondary: theme('colors.gray.400');
-  --color-border:        theme('colors.gray.600');
-  --color-brand:         theme('colors.blue.400');
-  --color-brand-hover:   theme('colors.blue.300');
-}
+@layer components {
+  .quiz-focus {
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-300;
+  }
 
-html.dark,
-html.dark body {
-  background-color: rgb(17, 24, 39); /* gray-900 */
+  .quiz-action {
+    @apply quiz-focus min-h-11 rounded-lg bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 dark:bg-teal-300 dark:text-gray-900 dark:hover:bg-teal-200;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

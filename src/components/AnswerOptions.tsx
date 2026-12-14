@@ -1,10 +1,7 @@
-import React from 'react';
-
 interface AnswerOptionsProps {
   options: string[];
   selectedAnswer: number | null;
   correctAnswer: number;
-  showFeedback: boolean;
   onAnswerClick: (index: number) => void;
 }
 
@@ -12,44 +9,35 @@ export function AnswerOptions({
   options,
   selectedAnswer,
   correctAnswer,
-  showFeedback,
   onAnswerClick,
 }: AnswerOptionsProps) {
-  const base =
-    'w-full py-4 px-4 text-center text-lg font-medium rounded-xl border-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800 transition-colors duration-200 shadow-sm dark:shadow-gray-900/50 break-all';
-
-  const getButtonClass = (index: number) => {
-    if (!showFeedback) {
-      return `${base} border-gray-200 dark:border-gray-600 hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100`;
-    }
-    if (index === correctAnswer) {
-      return `${base} border-green-500 dark:border-green-400 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 focus:ring-green-500 dark:focus:ring-green-400`;
-    }
-    if (index === selectedAnswer) {
-      return `${base} border-red-500 dark:border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 focus:ring-red-500 dark:focus:ring-red-400`;
-    }
-    return `${base} border-gray-200 dark:border-gray-600 opacity-40 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-blue-500`;
-  };
+  const answered = selectedAnswer !== null;
 
   return (
-    <div
-      role="radiogroup"
-      aria-label="Answer options"
-      className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 max-w-2xl mx-auto"
-    >
-      {options.map((option, index) => (
-        <button
-          key={index}
-          role="radio"
-          aria-checked={selectedAnswer === index}
-          aria-label={`Option ${index + 1}: ${option}`}
-          onClick={() => !showFeedback && onAnswerClick(index)}
-          disabled={showFeedback}
-          className={getButtonClass(index)}
-        >
-          {option}
-        </button>
-      ))}
+    <div role="group" aria-labelledby="question-heading" className="grid gap-2 sm:grid-cols-2 sm:gap-3">
+      {options.map((option, index) => {
+        const correct = answered && index === correctAnswer;
+        const incorrect = index === selectedAnswer && !correct;
+        const status = correct ? 'Correct answer' : incorrect ? 'Your answer' : null;
+        const colors = correct
+          ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:border-emerald-500 dark:bg-emerald-950 dark:text-emerald-100'
+          : incorrect
+            ? 'border-red-600 bg-red-50 text-red-900 dark:border-red-500 dark:bg-red-950 dark:text-red-100'
+            : 'border-gray-400 bg-white text-gray-900 enabled:hover:border-teal-700 enabled:hover:bg-teal-50 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100 dark:enabled:hover:border-teal-400 dark:enabled:hover:bg-gray-700';
+
+        return (
+          <button
+            key={option}
+            type="button"
+            onClick={() => onAnswerClick(index)}
+            disabled={answered}
+            className={`quiz-focus flex min-h-14 min-w-0 flex-col items-start justify-center rounded-lg border px-4 py-3 text-left font-medium [overflow-wrap:anywhere] ${colors}`}
+          >
+            <span className={/^[/\d]/.test(option) ? 'font-mono tabular-nums' : undefined}>{option}</span>
+            {status && <span className="mt-1 text-xs font-semibold">{status}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

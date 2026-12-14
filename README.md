@@ -16,7 +16,7 @@ Visit the live application at: https://nattyboyme3.github.io/quiz-app/
 
 ## Development
 
-To run this project locally:
+Use Node.js 24 to run this project locally:
 
 ```bash
 # Clone the repository
